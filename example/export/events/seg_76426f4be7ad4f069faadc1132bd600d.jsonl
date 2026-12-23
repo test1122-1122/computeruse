@@ -1,0 +1,2 @@
+{"button": "left", "x": 320, "y": 180, "normalized_x": 0.5, "normalized_y": 0.5, "monitor_id": 0, "target": null, "reason": "synthetic", "type": "click", "t_ms": 200.0, "end_ms": 240.0, "source": "derived"}
+{"text": "演示", "target": null, "reason": "synthetic", "type": "type", "t_ms": 500.0, "end_ms": 500.0, "source": "derived"}
