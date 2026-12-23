@@ -1,81 +1,121 @@
-# 迹录 · 电脑操作示范工作台
+<h1 align="center">迹录 · Jilu</h1>
 
-[![GitHub Actions](https://github.com/test1122-1122/computeruse/actions/workflows/ci.yml/badge.svg)](https://github.com/test1122-1122/computeruse/actions/workflows/ci.yml)
+<p align="center"><strong>录下你操作电脑的过程，剪出关键步骤，导出带动作和标注的训练数据。</strong></p>
 
-在本机录制屏幕和操作，在时间轴上用中文描述片段，导出可单独读取的 cua-demo-v1 数据。无账号、无遥测、无云端模型。首次安装依赖需要网络，完成安装和构建后可离线运行。
+<p align="center">
+  <a href="https://github.com/test1122-1122/computeruse/releases/download/v1.0.0/Jilu-1.0.0-Windows-x64-Setup.exe"><img src="docs/images/windows.svg" width="226" alt="下载 Windows x64 安装程序"></a>
+  <a href="https://github.com/test1122-1122/computeruse/releases/download/v1.0.0/Jilu-1.0.0-macOS-arm64.dmg"><img src="docs/images/mac-arm.svg" width="226" alt="下载 macOS Apple 芯片版"></a>
+  <a href="https://github.com/test1122-1122/computeruse/releases/download/v1.0.0/Jilu-1.0.0-macOS-x86_64.dmg"><img src="docs/images/mac-intel.svg" width="226" alt="下载 macOS Intel 版"></a>
+</p>
 
-## 直接安装
+<p align="center">
+  一键下载 v1.0.0 · 无需登录 · 内置 Python、前端和 FFmpeg<br>
+  <a href="https://github.com/test1122-1122/computeruse/releases/latest">最新版本</a> ·
+  <a href="https://github.com/test1122-1122/computeruse/releases/download/v1.0.0/SHA256SUMS.txt">SHA-256 校验清单</a> ·
+  <a href="#使用教程">使用教程</a> ·
+  <a href="docs/DATA_FORMAT.md">数据格式</a> ·
+  <a href="docs/DEVELOPMENT.md">开发指南</a>
+</p>
 
-打开 [GitHub Releases](https://github.com/test1122-1122/computeruse/releases/latest)，按 [安装说明](docs/RELEASE.md) 选择 Windows x64 安装程序或 Mac 的对应 DMG。安装版无需另装 Python、Node.js 或 FFmpeg。打开 Jilu 后会自动启动工作台，默认使用本机 18765 端口。关闭浏览器后可通过小窗口重新打开或退出应用。
+![迹录审核工作台。左侧回放筛选订单的过程，下方按时间排列缩略图、音频波形、动作和片段，右侧编辑任务指令与结果。](docs/images/review.jpg)
 
-## 源码启动
+*图中使用合成订单和模拟操作。选中的第 2 段从 3.9 秒到 9.3 秒，任务是「只显示待发货的订单」。粉色的第 3 段已被排除。*
 
-请在项目根目录执行。建议使用 64 位 Python 3.13（含 Tk 和 pip）及 Node.js 24 与 npm。已在 Windows 11、Python 3.13.14、Node 24.16.0 上安装并构建。无需 Rust 或系统 FFmpeg，imageio-ffmpeg 提供编码程序，PyAV 检查视频、提取帧。系统已安装的 FFmpeg 也可通过 IMAGEIO_FFMPEG_EXE 指定。
+## 功能介绍
 
-Windows 双击 start.bat，或在 PowerShell 运行
+迹录将屏幕画面、键鼠动作和你写的任务说明放在同一条时间轴上。适合为 Computer Use 模型、GUI 智能体和模仿学习项目整理人工示范。数据保存在本机，安装后可离线使用。
 
-~~~powershell
-.\start.ps1
-# 只启动服务，不自动打开浏览器
-.\start.ps1 --no-browser
+| 你要做的事 | 迹录提供的功能 |
+| --- | --- |
+| 录制桌面操作 | 选择显示器或 Windows 窗口区域，支持 15、24、30 fps。可选录制麦克风旁白，默认关闭。 |
+| 定位一次操作 | 点击时间轴上的橙色标记，回看点击、拖拽、滚动、输入或组合键发生时的画面。可用时保存目标控件信息。 |
+| 剪出独立任务 | 根据停顿、窗口变化和时长建议分段。可逐帧修剪、拆分、合并、删除，也可撤销或重做。 |
+| 整理标注 | 填写任务指令、分步说明、结果、失败原因、标签和备注。修改自动保存，可在会话库按名称、标签或状态查找。 |
+| 导出训练样本 | 排除敏感片段，导出每段视频、动作、关键帧和可选音频。写入完成后自动校验文件和时间范围。 |
+
+## 使用教程
+
+下面用一次 15 秒的「筛选待发货订单」示范，走完从录制到导出的过程。
+
+### 1. 安装并打开工作台
+
+- **Windows 10 / 11 x64**　运行顶部的 EXE 安装程序，从桌面或开始菜单打开 **Jilu**。
+- **macOS**　在苹果菜单的「关于本机」查看芯片。M 系列选 **Apple Silicon**，Intel 处理器选 **Intel**。打开 DMG，将 **Jilu** 拖入「应用程序」，再从那里打开。
+
+启动后，默认浏览器会打开本地工作台。阅读录制说明并同意后，进入 **设置** 检查权限。Mac 用户需在「系统设置 → 隐私与安全性」为 Jilu 授予屏幕录制、辅助功能和输入监控权限，随后退出并重新打开。需要旁白时再授权麦克风。
+
+> [!NOTE]
+> Windows 安装包没有发布者签名，macOS 应用采用临时签名，尚未经过 Apple 公证。系统可能提示无法验证开发者。请核对下载来源和 [校验清单](https://github.com/test1122-1122/computeruse/releases/download/v1.0.0/SHA256SUMS.txt)。详见 [安装与权限说明](docs/RELEASE.md)。
+
+### 2. 录制一次操作
+
+![录制页，可选择录制范围、帧率、会话名称和麦克风，并查看最近的会话。](docs/images/record.jpg)
+
+1. 进入 **录制**，选择显示器或窗口区域，保留默认的 **30 fps**。将会话命名为「筛选待发货订单」。
+2. 点击 **开始录制**，看到置顶录制提示后，切换到演示应用。打开订单列表，点击「待发货」，确认列表中只剩待发货订单。
+3. 点击 **停止录制**。迹录检查文件后会打开审核页。稍后也可以从 **会话库** 重新打开这次录制。
+
+> [!WARNING]
+> **窗口选择只限制视频范围，键鼠事件仍覆盖整个桌面。** 遮挡窗口的内容也可能入镜。请事先取得参与者同意，关闭私人通知，输入密码或查看隐私信息前先暂停。关闭浏览器不会停止录制，请使用置顶小窗口停止或退出。
+
+### 3. 调整片段并填写标注
+
+回到页首截图中的审核工作台，点击橙色动作标记跳转到对应画面。拖动片段两端，让片段从点击「待发货」前开始，在筛选结果稳定后结束。如果一个片段包含两项任务，把播放头移到分界处，按 **S** 拆分。
+
+在右侧填写标注。**任务指令**写目标，**分步说明**写实际操作。
+
+| 字段 | 示例 |
+| --- | --- |
+| 任务指令（必填） | 只显示待发货的订单 |
+| 分步说明 | 点击「待发货」，检查列表中的发货状态。 |
+| 操作结果 | 成功 |
+| 标签 | 订单管理,筛选 |
+| 备注 | 确认所有结果都标为「待发货」。 |
+
+填写指令会接受该候选片段。看到 **已自动保存** 后即可切换到下一段。操作失败或中止时也可以保留样本，选择对应结果并补充原因。
+
+### 4. 排除敏感内容并导出
+
+如果中途查看了收货信息，先在出现前和消失后分别拆分，再选中这段并勾选 **敏感片段，排除导出**。检查相邻画面、旁白和标注中有没有残留信息。排除只影响导出，本机原件仍然保留。
+
+<p align="center"><img src="docs/images/export.jpg" width="650" alt="数据集导出页。第 3 段敏感内容不可选，其余 3 段已勾选。"></p>
+
+点击 **导出数据集**，核对所选片段。已填写指令且结果明确的普通片段默认选中。示例共有 4 段，第 3 段被排除，最终导出 3 段。选择新的输出目录，按需勾选额外帧或麦克风 WAV，点击 **导出 3 个片段**，等待「验证通过」。
+
+## 导出的数据
+
+每个片段在 `dataset.jsonl` 中占一行。视频、动作和关键帧通过同一个片段 ID 关联。移动数据集时，请保留整个目录。
+
+~~~text
+export/
+├── manifest.json    版本、会话来源、片段数量和原始文件摘要
+├── dataset.jsonl    每段的指令、结果、时间范围、动作和媒体路径
+├── clips/           按片段裁切的 MP4 视频
+├── events/          每段的动作 JSONL
+├── frames/          首帧、动作前后关键帧和可选额外帧
+└── audio/           可选的麦克风 WAV
 ~~~
 
-macOS 未实机测试。使用带 Tk 的 python.org Python 3.13，确认 python3 指向该版本。终端运行
+[查看合成数据样例](example/export/) · [阅读 cua-demo-v1 字段、坐标和时间约定](docs/DATA_FORMAT.md)
 
-~~~sh
-python3 -m tkinter
-# 关闭测试窗口后执行
-sh start.sh
-~~~
+## 常用快捷键
 
-脚本会在缺少环境或前端产物时建立 .venv、安装依赖并构建。需要更新依赖或修改前端后，在 Windows 使用 .venv\Scripts\python.exe，在 Mac 使用 .venv/bin/python，执行 python -m pip install -r requirements.txt、npm ci、npm run build。不要跨系统复制虚拟环境。后端命令为 python app.py start。监听地址为 http://127.0.0.1:8765 。浏览器需支持 H.264，建议使用当前版 Edge 或 Chrome。服务控制台按 Ctrl+C 退出，先停止录制并等待导出完成。关闭网页不会停止采集，置顶窗仍可停止。
+| 场景 | 快捷键 | 功能 |
+| --- | --- | --- |
+| 录制 | `Ctrl + Alt + F8` / `Ctrl + Alt + F9` | 暂停或继续 / 停止 |
+| 审核 | `空格` / `←` / `→` | 播放或暂停 / 前一帧 / 后一帧 |
+| 审核 | `I` / `O` | 将当前帧设为首帧 / 最后一帧 |
+| 审核 | `S` / `Delete` | 拆分 / 删除所选片段 |
+| 时间轴 | 滚轮 / `Shift` + 拖动 | 缩放 / 平移 |
 
-## 一分钟上手
+Mac 上的 `Alt` 对应 `Option`。录制快捷键可在 **设置** 中调整。
 
-1. 阅读同意说明，进入设置，检查屏幕和辅助功能。有旁白需求时，选择输入设备，点击测试音量并说话两秒。测试音频不保留。默认不开麦。
-2. 在录制页选择屏幕或 Windows 窗口区域，选择 15、24 或 30 fps，填写可选名称。点击开始后确认置顶红色提示窗出现。可把提示窗拖到画面外。
-3. 用 Ctrl + Alt + F8 暂停或恢复，Ctrl + Alt + F9 停止。Mac 上 Alt 对应 Option。功能键可在设置中调整，录制中全局生效。开始须在页面上点击。暂停时保留热键处理，不写入新事件、声音和屏幕。
-4. 停止后进入审核。橙色点显示动作，点击跳转，悬停看时间。播放头红线可拖动。滚轮缩放、Shift 拖动平移，拖片段两侧修剪。空格播放，方向键逐帧，I 和 O 设置入点及最后一帧，S 拆分，Delete 删除。可撤销和重做。清空片段后从空白区添加即可完全手工划分。
-5. 选择片段，输入任务指令即接受该候选，可填写步骤、结果、失败原因、逗号分隔的标签、备注。敏感片段勾选排除。看到已自动保存后可离开。录制与导出期间避免在其他页面并发编辑同一会话。
-6. 点击导出，核对选中片段和目标新目录。已接受、有指令且结果已知的普通片段默认选中。可手选未知结果。MP4 和必要关键帧固定包含，可加选 WAV 及每秒一帧。已有目录可确认后另存新目录，旧目录不会覆盖。完成后显示校验与路径。
+## 存储与限制
 
-## 权限与隐私
+- **本机存储**　Windows 安装版使用 `%LOCALAPPDATA%\Jilu\data`，macOS 安装版使用 `~/Library/Application Support/Jilu/data`，源码版默认使用 `./data`。文件以明文保存。删除会话不会删除已经导出的副本。
+- **录制范围**　Windows 窗口模式录制固定的可见矩形，移动、缩放或最小化目标窗口可能中断录制。macOS 支持整屏录制。
+- **人工复核**　输入法提交文本、密码框识别和控件信息受系统权限及目标应用影响。请在共享前检查导出内容。macOS 安装包已通过云端启动与合成数据自检，真实录屏和设备授权仍待实机验证。
 
-- Windows 需要已登录、未锁定的交互桌面。在系统设置的隐私和安全性中允许桌面应用访问麦克风。UI Automation 可能无法读取高权限程序、自绘控件或远程应用。权限探测只说明当前控件的可用性。
-- macOS 在系统设置的隐私与安全性中为实际启动终端或 Python 授予屏幕与系统音频录制、辅助功能、输入监控和可选麦克风权限。完全退出终端后重新打开。麦克风需支持 48 kHz 单声道。Mac 采集走 MSS 的 Quartz 路径、pynput 和 PyObjC AX，只提供整屏选择。Retina 使用系统名义坐标与分辨率，可能低于面板物理像素。
-- **选择窗口只限制视频区域。** Windows 录制当前矩形内可见像素，遮挡物、置顶提示窗和通知都可能出现，位置或大小变化会中止。键鼠和前台窗口变化覆盖全桌面。请关闭敏感应用，获得参与者许可。不要录入密码、验证码及私人资料。屏幕内容和声音没有自动脱敏。
-- 键盘快照遇到密码控件或无法读取目标时去掉键值和文字。辅助功能异步读取，有焦点竞争及第三方控件误报风险。不会读取剪贴板。操作名称、控件名称、窗口标题、视频都可能留有隐私。先暂停，再操作。审核时将风险区间连同前后缓冲切开并排除，检查后续画面是否仍显示相同信息。对已排除段进一步修剪会改变排除范围。
-- 数据是本机明文文件。服务仅绑定回环地址，限制 Host、Origin、跨站读资源与嵌入，不提供针对同一用户下其他本地进程的身份防护。只在可信电脑使用，勿做端口转发。会话库两次确认后删除原件与数据库记录。已导出的独立副本、系统备份不随之删除。不保证磁盘取证级擦除。
+## 开发与验证
 
-## 存储和架构
-
-默认 ./data/app.db 为 WAL SQLite，sessions 表中以 JSON 保存片段和标注，events 按会话与毫秒索引，settings 保存同意时间与配置。./data/sessions/<id>/ 中保存 consent.json、session.json、video.mp4、可选 mic.wav、events.jsonl、actions.json 和缩略图。控件快照内嵌于事件。./data/exports 为默认导出父目录。启动前可通过 DEMO_HOME 和 DEMO_PORT 更改数据根和端口。一个根目录只运行一个实例。
-
-- app.py 提供 FastAPI 同源服务、导出任务与静态网页。main.tsx 和 style.css 实现 React 时间轴、会话管理、设置、审核与导出。
-- capture.py 的 CaptureBackend 接口提供 start、pause、stop。检查了 openadapt-capture 1.4.0 的安装说明、CaptureSession 和录制入口，常规会话缺少所需暂停恢复控制。因此使用 LocalCapture，未复制其实现。desktop.py 隔离 GDI/Quartz 与 UIA/AX。badge.py 独立显示状态。输入、事件落盘、采集编码、导出走后台线程或独立进程。
-- actions.py 管理归并阈值、候选和坐标。media.py 完成检查、恢复、帧级重编码、WAV 切片、JPEG 与原子导出。剪辑先写兄弟临时目录，通过验证后改名。空间不足时释放磁盘后再试。每段会重新解码源并读取事件，长会话建议分次录制。
-- 录制中写入碎片化 raw.mp4，正常停止后无损重封装，成功后清除临时视频。强制中断后重启标为不完整，打开会话可尝试恢复已落盘部分。最后一个分片、尚未刷新事件和未完成 WAV 可能丢失。恢复失败时先备份整个会话目录，避免删除。
-- 采集用单调时钟和 CFR，来不及采集时重复前帧。没有单独合成硬件指针。焦点约每 200 ms 轮询，极短切换可能漏记。Windows 尝试订阅 UIA CompositionFinalized，控件未发送该事件时可能只看到拼音按键，也可能同时出现拼音与提交文字。Mac 无独立输入法提交事件适配。标签、文字和动作需人工抽查。无语音转写或模型推断。
-
-## 验证
-
-发布版本由根目录 VERSION 管理。将新版本号随代码推送到 main 即触发 Package and release Jilu。也可在 Actions 页面手动触发。构建任务会安装 Windows 程序、挂载 Mac 磁盘映像并复制应用，然后对各自的成品执行启动、页面、状态接口、合成视频与数据集导出自检。全部成功后发布到当前私有仓库的 Releases，附 SHA-256 清单。已有版本不会被覆盖。
-
-推送到 main、发起拉取请求或手动运行 Build and test 时，GitHub Actions 会在 Windows 和 macOS 上安装锁定依赖、构建前端、运行 pytest、校验仓库中的样例，并生成和校验一份新样例。工作流使用模拟输入后端，不调用真实桌面录制脚本。运行页面可下载两个平台的测试报告以及前端构建产物 web-dist，保留 7 天。设备权限、真实录屏和输入同步需单独实机验证。
-
-~~~powershell
-.\start.ps1 test
-.\start.ps1 validate-export .\example\export
-.\.venv\Scripts\python.exe demo.py .\another-example
-~~~
-
-~~~sh
-sh start.sh test
-sh start.sh validate-export example/export
-.venv/bin/python demo.py another-example
-~~~
-
-仅在专用 Windows 测试桌面且所有人已同意时运行 .venv\Scripts\python.exe smoke.py。它会在临时目录创建测试会话，自动操作鼠标、键盘，录制测试窗口和真实默认麦克风，结束后删除临时目录。需 2560×1600 或足够大的桌面，不要切换焦点。普通 pytest 不会执行该脚本。
-
-详见 [数据格式](docs/DATA_FORMAT.md)、[验收报告](docs/REPORT.md) 和 [合成样例](example/export/dataset.jsonl)。
-
+[源码启动、架构和测试命令](docs/DEVELOPMENT.md) · [MVP 验收报告](docs/REPORT.md) · [持续集成](https://github.com/test1122-1122/computeruse/actions/workflows/ci.yml) · [安装包构建与发布](https://github.com/test1122-1122/computeruse/actions/workflows/release.yml)
