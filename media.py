@@ -12,7 +12,7 @@ from PIL import Image
 import storage as st
 from actions import derive, suggest
 
-VERSION = "1.0.0"
+VERSION = Path(__file__).with_name("VERSION").read_text("ascii").strip()
 SCHEMA = "cua-demo-v1"
 
 
@@ -24,6 +24,7 @@ def run(*args):
     r = subprocess.run(
         [ff(), "-loglevel", "error", "-nostdin", *map(str, args)],
         capture_output=True,
+        creationflags=getattr(subprocess, "CREATE_NO_WINDOW", 0),
         timeout=600,
     )
     if r.returncode:

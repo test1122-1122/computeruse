@@ -26,6 +26,8 @@ class CaptureBackend(ABC):
 
 
 class LocalCapture(CaptureBackend):
+    desktop_ui = None
+
     def __init__(self):
         self.state = "准备"
         self.error = ""
@@ -238,17 +240,20 @@ class LocalCapture(CaptureBackend):
                 raise ValueError("请选择有效帧率")
             s.update(monitors=self.mon, region=r, fps=fps, mic_offset_ms=None)
             st.save(d / "session.json", s)
-            badge = subprocess.Popen(
-                [sys.executable, "-u", str(Path(__file__).with_name("badge.py"))],
-                stdin=-1,
-                stdout=-1,
-                text=True,
-                encoding="utf8",
-                env={**st.os.environ, "PYTHONIOENCODING": "utf8"},
-            )
-            if badge.stdout.readline().strip() != "ready":
-                raise ValueError("无法显示录制提示窗，请安装 Tk")
-            threading.Thread(target=self.watch, args=(badge,), daemon=True).start()
+            if self.desktop_ui:
+                self.desktop_ui.show_indicator()
+            else:
+                badge = subprocess.Popen(
+                    [sys.executable, "-u", str(Path(__file__).with_name("badge.py"))],
+                    stdin=-1,
+                    stdout=-1,
+                    text=True,
+                    encoding="utf8",
+                    env={**st.os.environ, "PYTHONIOENCODING": "utf8"},
+                )
+                if badge.stdout.readline().strip() != "ready":
+                    raise ValueError("无法显示录制提示窗，请安装 Tk")
+                threading.Thread(target=self.watch, args=(badge,), daemon=True).start()
             if not desk.WIN and not desk.Q.CGPreflightScreenCaptureAccess():
                 desk.Q.CGRequestScreenCaptureAccess()
                 raise ValueError("请允许屏幕录制并重启终端")
@@ -310,6 +315,7 @@ class LocalCapture(CaptureBackend):
                     ],
                     stdin=-1,
                     stderr=subprocess.DEVNULL,
+                    creationflags=getattr(subprocess, "CREATE_NO_WINDOW", 0),
                 )
                 writer = threading.Thread(target=self.writer, args=(d,), daemon=True)
                 writer.start()
@@ -332,10 +338,11 @@ class LocalCapture(CaptureBackend):
                     if clock - update > 0.2:
                         update = clock
                         self.elapsed = self.ms() / 1000
-                        badge.stdin.write(
-                            f"● {self.state}  {self.elapsed:.1f}s  麦克风{'开' if stream else '关'}\n"
-                        )
-                        badge.stdin.flush()
+                        if badge:
+                            badge.stdin.write(
+                                f"● {self.state}  {self.elapsed:.1f}s  麦克风{'开' if stream else '关'}\n"
+                            )
+                            badge.stdin.flush()
                         if not all(i.is_alive() for i in self.hooks):
                             raise ValueError("输入监听意外中断，请检查输入监控权限")
                         if shutil.disk_usage(d).free < 100 * 1024**2:

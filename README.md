@@ -4,7 +4,11 @@
 
 在本机录制屏幕和操作，在时间轴上用中文描述片段，导出可单独读取的 cua-demo-v1 数据。无账号、无遥测、无云端模型。首次安装依赖需要网络，完成安装和构建后可离线运行。
 
-## 启动
+## 直接安装
+
+打开 [GitHub Releases](https://github.com/test1122-1122/computeruse/releases/latest)，按 [安装说明](docs/RELEASE.md) 选择 Windows x64 安装程序或 Mac 的对应 DMG。安装版无需另装 Python、Node.js 或 FFmpeg。打开 Jilu 后会自动启动工作台，默认使用本机 18765 端口。关闭浏览器后可通过小窗口重新打开或退出应用。
+
+## 源码启动
 
 请在项目根目录执行。建议使用 64 位 Python 3.13（含 Tk 和 pip）及 Node.js 24 与 npm。已在 Windows 11、Python 3.13.14、Node 24.16.0 上安装并构建。无需 Rust 或系统 FFmpeg，imageio-ffmpeg 提供编码程序，PyAV 检查视频、提取帧。系统已安装的 FFmpeg 也可通过 IMAGEIO_FFMPEG_EXE 指定。
 
@@ -54,6 +58,8 @@ sh start.sh
 - 采集用单调时钟和 CFR，来不及采集时重复前帧。没有单独合成硬件指针。焦点约每 200 ms 轮询，极短切换可能漏记。Windows 尝试订阅 UIA CompositionFinalized，控件未发送该事件时可能只看到拼音按键，也可能同时出现拼音与提交文字。Mac 无独立输入法提交事件适配。标签、文字和动作需人工抽查。无语音转写或模型推断。
 
 ## 验证
+
+发布版本由根目录 VERSION 管理。将新版本号随代码推送到 main 即触发 Package and release Jilu。也可在 Actions 页面手动触发。构建任务会安装 Windows 程序、挂载 Mac 磁盘映像并复制应用，然后对各自的成品执行启动、页面、状态接口、合成视频与数据集导出自检。全部成功后发布到当前私有仓库的 Releases，附 SHA-256 清单。已有版本不会被覆盖。
 
 推送到 main、发起拉取请求或手动运行 Build and test 时，GitHub Actions 会在 Windows 和 macOS 上安装锁定依赖、构建前端、运行 pytest、校验仓库中的样例，并生成和校验一份新样例。工作流使用模拟输入后端，不调用真实桌面录制脚本。运行页面可下载两个平台的测试报告以及前端构建产物 web-dist，保留 7 天。设备权限、真实录屏和输入同步需单独实机验证。
 

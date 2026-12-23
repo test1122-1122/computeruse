@@ -14,3 +14,6 @@ dist/
 *.db-shm
 ci-example/
 test-results.xml
+build/
+out/
+release/

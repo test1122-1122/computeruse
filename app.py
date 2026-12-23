@@ -119,6 +119,8 @@ def api(cmd: str, p: dict):
             st.setting("dest", p["dest"])
             return True
         if cmd == "choose":
+            if rec.desktop_ui:
+                return rec.desktop_ui.choose()
             return subprocess.check_output(
                 [
                     sys.executable,
@@ -192,7 +194,11 @@ def api(cmd: str, p: dict):
         )
 
 
-app.mount("/", StaticFiles(directory="dist", html=True, check_dir=False), name="static")
+app.mount(
+    "/",
+    StaticFiles(directory=Path(__file__).with_name("dist"), html=True, check_dir=False),
+    name="static",
+)
 
 if __name__ == "__main__":
     import socket
